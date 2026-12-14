@@ -11,7 +11,8 @@
     "test:smoke": "node scripts/smoke-phase2.js",
     "seed:products": "node scripts/seed-products.js",
     "test:smoke3": "node scripts/smoke-phase3.js",
-    "test:smoke4": "node scripts/smoke-phase4.js"
+    "test:smoke4": "node scripts/smoke-phase4.js",
+    "test:smoke5": "node scripts/smoke-phase5.js"
   },
   "keywords": [],
   "author": "",
