@@ -1,3 +1,6 @@
+const imageService = require('./image.service');
+
+const MAX_IMAGES = 8;
 const Product = require('../models/Product');
 const Category = require('../models/Category');
 const AppError = require('../utils/AppError');
@@ -91,4 +94,50 @@ exports.update = async (id, data) => {
 exports.remove = async (id) => {
   const product = await Product.findByIdAndUpdate(id, { isActive: false });
   if (!product) throw new AppError('Product not found', 404);
+};
+
+exports.addImages = async (id, files) => {
+  const product = await Product.findById(id).select('images');
+  if (!product) throw new AppError('Product not found', 404);
+
+  // Upload se pehle hi check, taaki Cloudinary par bekaar upload na ho
+  if (product.images.length + files.length > MAX_IMAGES) {
+    throw new AppError(
+      `A product can have at most ${MAX_IMAGES} images (it has ${product.images.length})`,
+      400
+    );
+  }
+
+  const uploaded = await imageService.uploadMany(files.map((f) => f.buffer));
+
+  // Atomic: "images.N maujood nahi" = array mein abhi bhi jagah hai.
+  // Do admins ek saath aakhri slot maangein to sirf ek jeetega.
+  const updated = await Product.findOneAndUpdate(
+    { _id: id, [`images.${MAX_IMAGES - files.length}`]: { $exists: false } },
+    { $push: { images: { $each: uploaded } } },
+    { new: true }
+  ).populate('category', 'name slug');
+
+  if (!updated) {
+    // Dusri request pehle nikal gayi. Hamari uploaded files ko hata do (orphan cleanup)
+    await imageService.removeMany(uploaded.map((i) => i.publicId));
+    throw new AppError('Image limit reached while uploading. Please try again', 409);
+  }
+  return updated;
+};
+
+exports.removeImage = async (id, imageId) => {
+  // new: false = purana document wapas aata hai, jisme publicId milti hai
+  const before = await Product.findOneAndUpdate(
+    { _id: id, 'images._id': imageId },
+    { $pull: { images: { _id: imageId } } },
+    { new: false }
+  );
+  if (!before) throw new AppError('Image not found', 404);
+
+  const removed = before.images.id(imageId);
+  // DB pehle, Cloudinary baad mein. Fail ho to sirf ek bekaar file bachti hai
+  await imageService.removeMany([removed.publicId]).catch((err) => {
+    console.error('Cloudinary cleanup failed:', err.message);
+  });
 };

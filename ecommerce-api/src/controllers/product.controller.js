@@ -8,3 +8,10 @@ exports.remove = async (req, res) => {
   await service.remove(req.params.id);
   res.sendStatus(204);
 };
+exports.addImages = async (req, res) =>
+  res.status(201).json(await service.addImages(req.params.id, req.files));
+
+exports.removeImage = async (req, res) => {
+  await service.removeImage(req.params.id, req.params.imageId);
+  res.sendStatus(204);
+};

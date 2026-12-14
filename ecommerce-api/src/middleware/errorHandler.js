@@ -1,5 +1,6 @@
 const { ZodError } = require('zod');
 const env = require('../config/env');
+const AppError = require('../utils/AppError');
 
 module.exports = (err, req, res, next) => {
   if (res.headersSent) return next(err);
@@ -14,6 +15,14 @@ module.exports = (err, req, res, next) => {
   } else if (err.type === 'entity.too.large') {
     status = 413;
     message = 'Request body too large';
+  } else if (err.name === 'MulterError') {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      status = 413;
+      message = 'File too large (max 5 MB per image)';
+    } else {
+      status = 400;
+      message = 'Invalid upload. Send up to 5 images under the field name "images"';
+    }
   } else if (err instanceof ZodError) {
     status = 400;
     message = 'Validation failed';
@@ -31,11 +40,14 @@ module.exports = (err, req, res, next) => {
     details = Object.keys(err.keyValue || {}).map((f) => ({ field: f, message: 'already exists' }));
   }
 
-  // Server ki galti: andar ki detail user ko mat dikhao, bas log karo
   if (status >= 500) {
     console.error(err);
-    message = 'Server error';
-    details = undefined;
+    // Anjaani galti ka andar ka message user ko mat dikhao.
+    // Hamari apni AppError (jaise 503 "not configured") ka message safe hai.
+    if (!(err instanceof AppError)) {
+      message = 'Server error';
+      details = undefined;
+    }
   }
 
   res.status(status).json({

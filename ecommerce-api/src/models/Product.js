@@ -2,6 +2,24 @@ const mongoose = require('mongoose');
 
 const isInt = { validator: Number.isInteger, message: '{PATH} must be a whole number' };
 
+const imageSchema = new mongoose.Schema(
+  {
+    url: { type: String, required: true },
+    publicId: { type: String, required: true }, // Cloudinary ka naam (delete ke liye)
+  },
+  {
+    toJSON: {
+      virtuals: true, // "id" dikhao
+      versionKey: false,
+      transform: (doc, ret) => {
+        delete ret._id;
+        delete ret.publicId; // client ko ye andar ki cheez nahi dikhani
+        return ret;
+      },
+    },
+  }
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
@@ -10,10 +28,7 @@ const productSchema = new mongoose.Schema(
     price: { type: Number, required: true, min: 1, validate: isInt }, // paise mein
     stock: { type: Number, required: true, min: 0, default: 0, validate: isInt },
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
-    images: {
-      type: [{ url: String, publicId: String }], // Phase 4 mein bharega
-      default: [],
-    },
+    images: { type: [imageSchema], default: [] },
     isActive: { type: Boolean, default: true },
   },
   {
@@ -29,9 +44,7 @@ const productSchema = new mongoose.Schema(
   }
 );
 
-// Category filter + price range + price sort
 productSchema.index({ category: 1, price: 1 });
-// Default listing: active products, newest first
 productSchema.index({ isActive: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Product', productSchema);
