@@ -8,7 +8,9 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed:admin": "node scripts/seed-admin.js",
-    "test:smoke": "node scripts/smoke-phase2.js"
+    "test:smoke": "node scripts/smoke-phase2.js",
+    "seed:products": "node scripts/seed-products.js",
+    "test:smoke3": "node scripts/smoke-phase3.js"
   },
   "keywords": [],
   "author": "",
