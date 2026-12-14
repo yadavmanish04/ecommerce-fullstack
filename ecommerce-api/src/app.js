@@ -5,6 +5,7 @@ const morgan = require('morgan');
 const env = require('./config/env');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const routes = require('./routes');
 
 const app = express();
 
@@ -24,6 +25,8 @@ app.get('/health', (req, res) => {
 
 // Aage ke phases mein yahan routes judenge:
 // app.use('/api/v1/auth', authRoutes);
+
+app.use('/api/v1', routes);
 
 app.use(notFound);      // routes ke baad
 app.use(errorHandler);  // sabse last
