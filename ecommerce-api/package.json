@@ -12,7 +12,9 @@
     "seed:products": "node scripts/seed-products.js",
     "test:smoke3": "node scripts/smoke-phase3.js",
     "test:smoke4": "node scripts/smoke-phase4.js",
-    "test:smoke5": "node scripts/smoke-phase5.js"
+    "test:smoke5": "node scripts/smoke-phase5.js",
+    "test:smoke6": "node scripts/smoke-phase6.js",
+    "dev:mark-paid": "node scripts/dev-mark-paid.js"
   },
   "keywords": [],
   "author": "",
