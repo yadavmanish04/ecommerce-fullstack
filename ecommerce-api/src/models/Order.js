@@ -92,6 +92,8 @@ orderSchema.index({ status: 1, expiresAt: 1 }); // expiry job ke liye
 const onlyStrings = (field) => ({ unique: true, partialFilterExpression: { [field]: { $type: 'string' } } });
 orderSchema.index({ 'payment.razorpayOrderId': 1 }, onlyStrings('payment.razorpayOrderId'));
 orderSchema.index({ 'payment.razorpayPaymentId': 1 }, onlyStrings('payment.razorpayPaymentId'));
+orderSchema.index({ 'payment.paidAt': 1, status: 1 }); // revenue stats: paidAt range + status
+orderSchema.index({ createdAt: 1 });                    // orders-by-status stats
 
 module.exports = mongoose.model('Order', orderSchema);
 module.exports.PAYMENT_STATUSES = PAYMENT_STATUSES;

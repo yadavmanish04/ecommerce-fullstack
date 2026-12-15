@@ -41,9 +41,8 @@ module.exports = (err, req, res, next) => {
   }
 
   if (status >= 500) {
-    console.error(err);
-    // Anjaani galti ka andar ka message user ko mat dikhao.
-    // Hamari apni AppError (jaise 503 "not configured") ka message safe hai.
+    res.err = err; // request log mein asli error + stack jayega (user ko nahi)
+    // Anjaani galti ka message chhupao. Hamari apni AppError (jaise 503) ka message safe hai
     if (!(err instanceof AppError)) {
       message = 'Server error';
       details = undefined;
@@ -53,6 +52,7 @@ module.exports = (err, req, res, next) => {
   res.status(status).json({
     error: message,
     ...(details && { details }),
+    requestId: req.id, // user ye id batayega, hum logs mein dhundh lenge
     ...(env.NODE_ENV === 'development' && status >= 500 && { stack: err.stack }),
   });
 };

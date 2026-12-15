@@ -4,7 +4,7 @@
   "description": "",
   "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest",
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed:admin": "node scripts/seed-admin.js",
@@ -17,7 +17,13 @@
     "dev:mock": "PAYMENT_GATEWAY=mock node --watch src/server.js",
     "test:smoke7": "PAYMENT_GATEWAY=mock node scripts/smoke-phase7.js",
     "dev:pay": "node scripts/dev-pay.js",
-    "pay-test": "node scripts/pay-test.js"
+    "pay-test": "node scripts/pay-test.js",
+    "test:smoke8": "node scripts/smoke-phase8.js",
+    "seed:sales": "node scripts/seed-sales.js",
+    "explain:stats": "node scripts/explain-stats.js",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "security:check": "node scripts/security-check.js"
   },
   "keywords": [],
   "author": "",
@@ -29,12 +35,22 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.4",
-    "morgan": "^1.12.1",
     "multer": "^2.5.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
     "razorpay": "^2.9.8",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

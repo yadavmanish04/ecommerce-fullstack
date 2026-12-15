@@ -2,6 +2,8 @@ require('dotenv').config({ quiet: true });
 const { z } = require('zod');
 
 const optionalText = z.string().trim().optional();
+const emptyToUndefined = (v) => (v === '' ? undefined : v);
+const limit = (n) => z.coerce.number().int().min(1).max(100000).default(n);
 
 const schema = z
   .object({
@@ -21,14 +23,37 @@ const schema = z
     RAZORPAY_KEY_SECRET: optionalText,
     RAZORPAY_WEBHOOK_SECRET: optionalText,
     ORDER_EXPIRY_MINUTES: z.coerce.number().int().min(1).max(1440).default(30),
+    STATS_CACHE_TTL_SECONDS: z.coerce.number().int().min(0).max(3600).optional(),
+
+    LOG_LEVEL: z.preprocess(
+      emptyToUndefined,
+      z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional()
+    ),
+
+    // Na do to: production mein on, baaki jagah off
+    RATE_LIMIT_ENABLED: z.preprocess(
+      emptyToUndefined,
+      z.enum(['true', 'false']).transform((v) => v === 'true').optional()
+    ),
+    RATE_LIMIT_WINDOW_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
+    RATE_LIMIT_API_MAX: limit(300),
+    RATE_LIMIT_AUTH_MAX: limit(20),
+    RATE_LIMIT_LOGIN_FAIL_MAX: limit(5),
+    RATE_LIMIT_CHECKOUT_MAX: limit(30),
   })
   .superRefine((cfg, ctx) => {
-    if (cfg.NODE_ENV === 'production' && cfg.PAYMENT_GATEWAY === 'mock') {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['PAYMENT_GATEWAY'],
-        message: 'The mock gateway is not allowed in production',
-      });
+    const fail = (field, message) => ctx.addIssue({ code: 'custom', path: [field], message });
+
+    if (cfg.NODE_ENV === 'production') {
+      if (cfg.PAYMENT_GATEWAY === 'mock') {
+        fail('PAYMENT_GATEWAY', 'The mock gateway is not allowed in production');
+      }
+      if (cfg.CORS_ORIGIN.split(',').some((o) => o.trim() === '*')) {
+        fail('CORS_ORIGIN', 'CORS_ORIGIN cannot be "*" in production');
+      }
+      if (/^put_a_long|change_?me|secret_here/i.test(cfg.JWT_SECRET)) {
+        fail('JWT_SECRET', 'JWT_SECRET looks like a placeholder');
+      }
     }
   });
 
