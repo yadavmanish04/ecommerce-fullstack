@@ -14,7 +14,10 @@
     "test:smoke4": "node scripts/smoke-phase4.js",
     "test:smoke5": "node scripts/smoke-phase5.js",
     "test:smoke6": "node scripts/smoke-phase6.js",
-    "dev:mark-paid": "node scripts/dev-mark-paid.js"
+    "dev:mock": "PAYMENT_GATEWAY=mock node --watch src/server.js",
+    "test:smoke7": "PAYMENT_GATEWAY=mock node scripts/smoke-phase7.js",
+    "dev:pay": "node scripts/dev-pay.js",
+    "pay-test": "node scripts/pay-test.js"
   },
   "keywords": [],
   "author": "",
@@ -31,6 +34,7 @@
     "mongoose": "^9.13.4",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
+    "razorpay": "^2.9.8",
     "zod": "^4.6.7"
   }
 }

@@ -1,12 +1,12 @@
 const mongoose = require('mongoose');
 const env = require('./config/env');
 const connectDB = require('./config/db');
-const app = require('./app'); // iske saath routes aur models load ho jate hain
+const app = require('./app');
+const { startExpiryJob } = require('./jobs/expireOrders');
 
 async function start() {
   await connectDB();
 
-  // Indexes ban jaane tak ruko: unique wale (idempotency, ek user ka ek cart, slug) zaroori hain
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
   console.log('Indexes ready');
 
@@ -19,8 +19,11 @@ async function start() {
     process.exit(1);
   });
 
+  const stopJob = startExpiryJob();
+
   const shutdown = (signal) => {
     console.log(`${signal} received, shutting down...`);
+    stopJob();
     server.close(async () => {
       await mongoose.connection.close();
       process.exit(0);

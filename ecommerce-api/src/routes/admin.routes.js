@@ -1,5 +1,6 @@
 const router = require('express').Router();
-const controller = require('../controllers/order.controller');
+const orderController = require('../controllers/order.controller');
+const paymentController = require('../controllers/payment.controller');
 const authenticate = require('../middleware/authenticate');
 const authorize = require('../middleware/authorize');
 const validate = require('../middleware/validate');
@@ -12,8 +13,9 @@ router.get('/ping', (req, res) => {
   res.json({ message: `Hello admin ${req.user.name}` });
 });
 
-router.get('/orders', validate(listOrdersQuery, 'query'), controller.adminList);
-router.get('/orders/:id', validateId(), controller.adminGetOne);
-router.patch('/orders/:id/status', validateId(), validate(updateStatusSchema), controller.adminUpdateStatus);
+router.get('/orders', validate(listOrdersQuery, 'query'), orderController.adminList);
+router.get('/orders/:id', validateId(), orderController.adminGetOne);
+router.patch('/orders/:id/status', validateId(), validate(updateStatusSchema), orderController.adminUpdateStatus);
+router.post('/orders/:id/refund/retry', validateId(), paymentController.retryRefund);
 
 module.exports = router;

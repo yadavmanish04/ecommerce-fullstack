@@ -3,14 +3,15 @@ const { ORDER_STATUSES } = require('../config/constants');
 
 const { ObjectId } = mongoose.Schema.Types;
 
-// Us waqt ki copy. Product badle to bhi ye nahi badlega
+const PAYMENT_STATUSES = ['unpaid', 'paid', 'refund_pending', 'refunded', 'refund_failed'];
+
 const itemSchema = new mongoose.Schema(
   {
     product: { type: ObjectId, ref: 'Product', required: true },
     name: { type: String, required: true },
     slug: { type: String, required: true },
     image: { type: String, default: null },
-    price: { type: Number, required: true, min: 1 },     // unit price, paise
+    price: { type: Number, required: true, min: 1 },
     quantity: { type: Number, required: true, min: 1 },
     lineTotal: { type: Number, required: true, min: 1 },
   },
@@ -39,6 +40,18 @@ const historySchema = new mongoose.Schema(
   { _id: false }
 );
 
+const paymentSchema = new mongoose.Schema(
+  {
+    status: { type: String, enum: PAYMENT_STATUSES, default: 'unpaid' },
+    razorpayOrderId: String,
+    razorpayPaymentId: String,
+    paidAt: Date,
+    refundId: String,
+    refundedAt: Date,
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     user: { type: ObjectId, ref: 'User', required: true },
@@ -52,6 +65,8 @@ const orderSchema = new mongoose.Schema(
     totalAmount: { type: Number, required: true, min: 1 },
     status: { type: String, enum: ORDER_STATUSES, default: 'pending_payment' },
     statusHistory: { type: [historySchema], default: [] },
+    payment: { type: paymentSchema, default: () => ({}) },
+    expiresAt: { type: Date, required: true }, // iske baad unpaid order cancel
     idempotencyKey: { type: String, required: true },
   },
   {
@@ -61,16 +76,22 @@ const orderSchema = new mongoose.Schema(
       versionKey: false,
       transform: (doc, ret) => {
         delete ret._id;
-        delete ret.idempotencyKey; // andar ki cheez
+        delete ret.idempotencyKey;
         return ret;
       },
     },
   }
 );
 
-// Ek user + ek key = ek hi order (double-click se bachav ka asli hathiyaar)
 orderSchema.index({ user: 1, idempotencyKey: 1 }, { unique: true });
-orderSchema.index({ user: 1, createdAt: -1 });   // "mere orders"
-orderSchema.index({ status: 1, createdAt: -1 }); // admin: status se filter
+orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ status: 1, expiresAt: 1 }); // expiry job ke liye
+
+// Ek Razorpay order/payment sirf ek hi hamare order se jud sakta hai
+const onlyStrings = (field) => ({ unique: true, partialFilterExpression: { [field]: { $type: 'string' } } });
+orderSchema.index({ 'payment.razorpayOrderId': 1 }, onlyStrings('payment.razorpayOrderId'));
+orderSchema.index({ 'payment.razorpayPaymentId': 1 }, onlyStrings('payment.razorpayPaymentId'));
 
 module.exports = mongoose.model('Order', orderSchema);
+module.exports.PAYMENT_STATUSES = PAYMENT_STATUSES;
