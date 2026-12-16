@@ -1,0 +1,123 @@
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000').replace(/\/+$/, '');
+export const API_BASE = `${API_URL}/api/v1`;
+
+const TOKEN_KEY = 'shop.token';
+let memoryToken = null; // localStorage na chale (private mode) tab bhi is tab mein login rahe
+
+export const tokenStore = {
+  get() {
+    if (memoryToken) return memoryToken;
+    try {
+      return localStorage.getItem(TOKEN_KEY);
+    } catch {
+      return null;
+    }
+  },
+  set(token) {
+    memoryToken = token;
+    try {
+      localStorage.setItem(TOKEN_KEY, token);
+    } catch {
+      /* storage band hai: memory wala token kaam karega */
+    }
+  },
+  clear() {
+    memoryToken = null;
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* ignore */
+    }
+  },
+};
+
+export class ApiError extends Error {
+  constructor(message, { status = 0, details, requestId, retryAfter } = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status; // 0 = server tak pahunche hi nahi
+    this.details = details;
+    this.requestId = requestId;
+    this.retryAfter = retryAfter;
+  }
+
+  get isNetwork() {
+    return this.status === 0;
+  }
+}
+
+// Token expire/galat ho to AuthContext yahan se logout karwata hai
+let unauthorizedHandler = null;
+export function setUnauthorizedHandler(fn) {
+  unauthorizedHandler = fn;
+}
+
+async function request(path, { method = 'GET', body, query, signal, auth = true } = {}) {
+  const headers = { Accept: 'application/json' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+
+  const token = auth ? tokenStore.get() : null;
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const qs = query ? String(query) : '';
+  const url = `${API_BASE}${path}${qs ? `?${qs}` : ''}`;
+
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err; // React Query ne cancel kiya: error nahi
+    throw new ApiError('Cannot reach the server. Check your connection and try again.', { status: 0 });
+  }
+
+  const headerRequestId = res.headers.get('X-Request-Id') ?? undefined;
+  if (res.status === 204) return null;
+
+  let text = '';
+  try {
+    text = await res.text();
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    throw new ApiError('Connection lost while reading the response.', { status: 0 });
+  }
+
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null; // JSON nahi (jaise proxy ka HTML error page)
+    }
+  }
+
+  if (!res.ok) {
+    // Bhejne ke baad token badal gaya ho (naya login) to purani request ke 401 se logout nahi
+    if (res.status === 401 && token && tokenStore.get() === token) unauthorizedHandler?.();
+
+    throw new ApiError(data?.error || `Request failed (${res.status})`, {
+      status: res.status,
+      details: data?.details,
+      requestId: data?.requestId ?? headerRequestId,
+      retryAfter: Number(res.headers.get('Retry-After')) || undefined,
+    });
+  }
+
+  return data;
+}
+
+// Public routes par token nahi bhejte: CORS preflight bhi nahi lagta
+export const api = {
+  signup: (body) => request('/auth/signup', { method: 'POST', body, auth: false }),
+  login: (body) => request('/auth/login', { method: 'POST', body, auth: false }),
+  me: (opts) => request('/auth/me', opts),
+
+  categories: (opts) => request('/categories', { ...opts, auth: false }),
+  products: (query, opts) => request('/products', { ...opts, query, auth: false }),
+  product: (idOrSlug, opts) =>
+    request(`/products/${encodeURIComponent(idOrSlug)}`, { ...opts, auth: false }),
+};
