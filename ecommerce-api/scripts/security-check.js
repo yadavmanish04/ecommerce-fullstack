@@ -1,3 +1,4 @@
+const fs = require('fs');
 const { execSync } = require('child_process');
 require('dotenv').config({ quiet: true });
 
@@ -44,15 +45,50 @@ const adminPw = process.env.ADMIN_PASSWORD || '';
 if (adminPw) {
   adminPw.length >= 12 && !/changeme/i.test(adminPw)
     ? ok('ADMIN_PASSWORD looks strong')
-    : warn('ADMIN_PASSWORD is weak. Use 12+ characters before deploying');
+    : warn('ADMIN_PASSWORD is weak. Use 12+ characters, then run: npm run seed:admin -- --reset-password');
 }
 
-// 3. Code mein asli secret to nahi likha?
+// 3. Git mein jo files hain (GitHub par jayengi) unme asli secret to nahi?
+// Ye file apna pattern rakhti hai, aur .env.example / lockfile mein dummy values hoti hain
+const SCAN_SKIP = new Set(['.env.example', 'package-lock.json', 'scripts/security-check.js']);
+const SECRET_PATTERN = /rzp_live_[A-Za-z0-9]{6,}|mongodb(?:\+srv)?:\/\/([^\s:@/'"]+):([^\s@/'"]+)@/g;
+// user:pass, USERNAME:PASSWORD, <db_password> jaisi dummy values asli secret nahi hain
+const PLACEHOLDER_PASSWORD = /^(pass(word)?|your_?password|db_?pass(word)?|x+|changeme|<[^>]*>|\$\{[^}]*\})$/i;
+
+function findSecrets() {
+  const found = [];
+  const files = sh('git ls-files -z').split('\0').filter(Boolean);
+
+  for (const file of files) {
+    if (SCAN_SKIP.has(file)) continue;
+
+    let text;
+    try {
+      if (fs.statSync(file).size > 1_000_000) continue;
+      text = fs.readFileSync(file, 'utf8');
+    } catch {
+      continue; // file hat gayi ya padhi nahi gayi
+    }
+    if (text.includes('\0')) continue; // binary
+
+    text.split('\n').forEach((line, i) => {
+      for (const m of line.matchAll(SECRET_PATTERN)) {
+        const password = m[2]; // rzp_live_ wale match mein ye undefined hota hai
+        if (password !== undefined && PLACEHOLDER_PASSWORD.test(password)) continue;
+        found.push(`${file}:${i + 1}`);
+      }
+    });
+  }
+  return found;
+}
+
 try {
-  const hits = sh('git grep -nIE "rzp_live_|mongodb\\+srv://[A-Za-z0-9_.-]+:[A-Za-z0-9%_.-]+@" -- . ":!.env.example"');
-  bad(`Possible real secrets in tracked files:\n${hits}`);
-} catch (e) {
-  e.status === 1 ? ok('No obvious secrets in tracked files') : warn('git grep could not run');
+  const found = findSecrets();
+  found.length
+    ? bad(`Possible real secrets in tracked files (file:line):\n   ${found.join('\n   ')}`)
+    : ok('No obvious secrets in tracked files');
+} catch {
+  warn('Secret scan could not run (is this a git repo?)');
 }
 
 // 4. Production dependencies mein badi vulnerability?
