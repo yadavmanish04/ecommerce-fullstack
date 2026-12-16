@@ -1,6 +1,27 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../hooks/queries';
 import ScrollToTop from './ScrollToTop';
+
+function CartLink() {
+  const cart = useCart(); // login na ho to ye query chalti hi nahi
+  const count = cart.data?.itemCount ?? 0;
+
+  return (
+    <NavLink
+      to="/cart"
+      className="cart-link"
+      aria-label={count > 0 ? `Cart, ${count} ${count === 1 ? 'item' : 'items'}` : 'Cart'}
+    >
+      Cart
+      {count > 0 && (
+        <span className="cart-badge" aria-hidden="true">
+          {count}
+        </span>
+      )}
+    </NavLink>
+  );
+}
 
 export default function Layout() {
   const { user, status, logout } = useAuth();
@@ -26,9 +47,11 @@ export default function Layout() {
 
           <nav className="nav" aria-label="Main">
             <NavLink to="/products">Products</NavLink>
+            {user && <NavLink to="/orders">Orders</NavLink>}
           </nav>
 
           <div className="header-auth">
+            <CartLink />
             {status === 'loading' ? null : user ? (
               <>
                 <NavLink to="/account" className="user-link">

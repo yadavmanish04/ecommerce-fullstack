@@ -52,8 +52,11 @@ export function setUnauthorizedHandler(fn) {
   unauthorizedHandler = fn;
 }
 
-async function request(path, { method = 'GET', body, query, signal, auth = true } = {}) {
-  const headers = { Accept: 'application/json' };
+async function request(
+  path,
+  { method = 'GET', body, query, signal, auth = true, headers: extraHeaders } = {}
+) {
+  const headers = { Accept: 'application/json', ...extraHeaders };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   const token = auth ? tokenStore.get() : null;
@@ -110,14 +113,48 @@ async function request(path, { method = 'GET', body, query, signal, auth = true 
   return data;
 }
 
-// Public routes par token nahi bhejte: CORS preflight bhi nahi lagta
 export const api = {
+  // Auth
   signup: (body) => request('/auth/signup', { method: 'POST', body, auth: false }),
   login: (body) => request('/auth/login', { method: 'POST', body, auth: false }),
   me: (opts) => request('/auth/me', opts),
 
+  // Catalogue (public: token nahi bhejte, CORS preflight bhi nahi lagta)
   categories: (opts) => request('/categories', { ...opts, auth: false }),
   products: (query, opts) => request('/products', { ...opts, query, auth: false }),
   product: (idOrSlug, opts) =>
     request(`/products/${encodeURIComponent(idOrSlug)}`, { ...opts, auth: false }),
+
+  // Cart
+  cart: (opts) => request('/cart', opts),
+  addToCart: (productId, quantity) =>
+    request('/cart/items', { method: 'POST', body: { productId, quantity } }),
+  setCartQuantity: (productId, quantity) =>
+    request(`/cart/items/${encodeURIComponent(productId)}`, { method: 'PATCH', body: { quantity } }),
+  removeFromCart: (productId) =>
+    request(`/cart/items/${encodeURIComponent(productId)}`, { method: 'DELETE' }),
+  clearCart: () => request('/cart', { method: 'DELETE' }),
+
+  // Orders
+  createOrder: (shippingAddress, idempotencyKey) =>
+    request('/orders', {
+      method: 'POST',
+      body: { shippingAddress },
+      headers: { 'Idempotency-Key': idempotencyKey },
+    }),
+  orders: (query, opts) => request('/orders', { ...opts, query }),
+  order: (id, opts) => request(`/orders/${encodeURIComponent(id)}`, opts),
+  cancelOrder: (id) => request(`/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
+
+  // Payments
+  createPayment: (orderId) => request('/payments/create', { method: 'POST', body: { orderId } }),
+  verifyPayment: (r) =>
+    request('/payments/verify', {
+      method: 'POST',
+      body: {
+        razorpay_order_id: r.razorpay_order_id,
+        razorpay_payment_id: r.razorpay_payment_id,
+        razorpay_signature: r.razorpay_signature,
+      },
+    }),
 };

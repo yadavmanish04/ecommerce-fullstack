@@ -1,6 +1,7 @@
 import { useAuth } from '../context/AuthContext';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { formatDate } from '../lib/format';
+import { Link } from 'react-router-dom';
 
 export default function AccountPage() {
   usePageTitle('My account');
@@ -19,7 +20,9 @@ export default function AccountPage() {
         <dt>Member since</dt>
         <dd>{formatDate(user.createdAt)}</dd>
       </dl>
-      <p className="muted small">Orders and order history arrive in Phase 10B.</p>
+            <Link className="btn btn-secondary btn-block" to="/orders">
+        View my orders
+      </Link>
     </div>
   );
 }
