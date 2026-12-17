@@ -9,7 +9,7 @@ const lastCall = () => {
 };
 
 beforeEach(() => {
-  fetchMock = vi.fn().mockResolvedValue(json({}));
+  fetchMock = vi.fn(async () => json({})); // har call par NAYA Response
   vi.stubGlobal('fetch', fetchMock);
   tokenStore.set('tok');
 });

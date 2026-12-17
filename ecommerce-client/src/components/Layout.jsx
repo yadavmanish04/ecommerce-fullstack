@@ -48,6 +48,7 @@ export default function Layout() {
           <nav className="nav" aria-label="Main">
             <NavLink to="/products">Products</NavLink>
             {user && <NavLink to="/orders">Orders</NavLink>}
+                        {user?.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
           </nav>
 
           <div className="header-auth">

@@ -2,11 +2,13 @@ const router = require('express').Router();
 const orderController = require('../controllers/order.controller');
 const paymentController = require('../controllers/payment.controller');
 const statsController = require('../controllers/stats.controller');
+const productController = require('../controllers/product.controller');
 const authenticate = require('../middleware/authenticate');
 const authorize = require('../middleware/authorize');
 const validate = require('../middleware/validate');
 const validateId = require('../middleware/validateId');
 const { listOrdersQuery, updateStatusSchema } = require('../validators/order.validators');
+const { adminListProductsQuery } = require('../validators/product.validators');
 const {
   overviewQuery,
   salesQuery,
@@ -25,6 +27,10 @@ router.use(authenticate, authorize('admin'));
 router.get('/ping', (req, res) => {
   res.json({ message: `Hello admin ${req.user.name}` });
 });
+
+// Products (hidden bhi)
+router.get('/products', validate(adminListProductsQuery, 'query'), productController.adminList);
+router.get('/products/:id', validateId(), productController.adminGetOne);
 
 // Orders
 router.get('/orders', validate(listOrdersQuery, 'query'), orderController.adminList);

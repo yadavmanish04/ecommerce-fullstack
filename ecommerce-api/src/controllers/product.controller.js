@@ -15,3 +15,5 @@ exports.removeImage = async (req, res) => {
   await service.removeImage(req.params.id, req.params.imageId);
   res.sendStatus(204);
 };
+exports.adminList = async (req, res) => res.json(await service.adminList(req.valid.query));
+exports.adminGetOne = async (req, res) => res.json(await service.adminGetOne(req.params.id));

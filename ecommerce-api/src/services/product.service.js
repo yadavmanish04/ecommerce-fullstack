@@ -141,3 +141,39 @@ exports.removeImage = async (id, imageId) => {
     console.error('Cloudinary cleanup failed:', err.message);
   });
 };
+
+// ---------- Admin: hidden (inactive) products bhi dikhte hain ----------
+
+const ADMIN_SORTS = { ...SORTS, stock_asc: { stock: 1, _id: 1 } };
+
+exports.adminList = async ({ search, category, status, sort, page, limit }) => {
+  const filter = {};
+  if (status === 'active') filter.isActive = true;
+  if (status === 'inactive') filter.isActive = false;
+  if (search) filter.name = { $regex: escapeRegex(search), $options: 'i' };
+
+  if (category) {
+    const cat = await Category.findOne(
+      OBJECT_ID.test(category) ? { _id: category } : { slug: category.toLowerCase() }
+    ).select('_id');
+    if (!cat) return { items: [], pagination: { page, limit, total: 0, totalPages: 0 } };
+    filter.category = cat._id;
+  }
+
+  const [items, total] = await Promise.all([
+    Product.find(filter)
+      .populate('category', 'name slug')
+      .sort(ADMIN_SORTS[sort])
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Product.countDocuments(filter),
+  ]);
+
+  return { items, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+};
+
+exports.adminGetOne = async (id) => {
+  const product = await Product.findById(id).populate('category', 'name slug');
+  if (!product) throw new AppError('Product not found', 404);
+  return product;
+};

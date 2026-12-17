@@ -1,7 +1,14 @@
 import { Route, Routes } from 'react-router-dom';
+import AdminLayout from './components/admin/AdminLayout';
 import Layout from './components/Layout';
 import RequireAuth from './components/RequireAuth';
 import AccountPage from './pages/AccountPage';
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminOrderPage from './pages/admin/AdminOrderPage';
+import AdminOrdersPage from './pages/admin/AdminOrdersPage';
+import AdminProductFormPage from './pages/admin/AdminProductFormPage';
+import AdminProductsPage from './pages/admin/AdminProductsPage';
 import AuthPage from './pages/AuthPage';
 import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
@@ -29,6 +36,19 @@ export default function App() {
           <Route path="orders" element={<OrdersPage />} />
           <Route path="orders/:id" element={<OrderPage />} />
           <Route path="account" element={<AccountPage />} />
+        </Route>
+
+        {/* Sirf UX: asli roak server ka authorize('admin') hai */}
+        <Route element={<RequireAuth role="admin" />}>
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="products" element={<AdminProductsPage />} />
+            <Route path="products/new" element={<AdminProductFormPage />} />
+            <Route path="products/:id" element={<AdminProductFormPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="orders" element={<AdminOrdersPage />} />
+            <Route path="orders/:id" element={<AdminOrderPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

@@ -113,6 +113,77 @@ async function request(
   return data;
 }
 
+const enc = encodeURIComponent;
+
+// fetch mein upload progress nahi milta, XMLHttpRequest mein milta hai
+function uploadProductImages(productId, files, { onProgress, signal } = {}) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Upload cancelled', 'AbortError'));
+      return;
+    }
+
+    const token = tokenStore.get();
+    const form = new FormData();
+    for (const file of files) form.append('images', file); // field ka naam backend (multer) se match hona chahiye
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}/products/${enc(productId)}/images`);
+    xhr.setRequestHeader('Accept', 'application/json');
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    // Content-Type jaan-boojh ke nahi: browser "multipart/form-data; boundary=..." khud lagata hai
+    xhr.timeout = 120_000;
+
+    if (xhr.upload) {
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100));
+      };
+    }
+
+    const onAbort = () => xhr.abort();
+    signal?.addEventListener('abort', onAbort, { once: true });
+    const cleanup = () => signal?.removeEventListener('abort', onAbort);
+
+    xhr.onload = () => {
+      cleanup();
+      let data = null;
+      try {
+        data = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+      } catch {
+        data = null;
+      }
+
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(data);
+      } else {
+        if (xhr.status === 401 && token && tokenStore.get() === token) unauthorizedHandler?.();
+        reject(
+          new ApiError(data?.error || `Upload failed (${xhr.status})`, {
+            status: xhr.status,
+            details: data?.details,
+            requestId: data?.requestId ?? xhr.getResponseHeader('X-Request-Id') ?? undefined,
+            retryAfter: Number(xhr.getResponseHeader('Retry-After')) || undefined,
+          })
+        );
+      }
+    };
+    xhr.onerror = () => {
+      cleanup();
+      reject(new ApiError('Cannot reach the server. Check your connection and try again.', { status: 0 }));
+    };
+    xhr.ontimeout = () => {
+      cleanup();
+      reject(new ApiError('The upload took too long. Try fewer or smaller images.', { status: 0 }));
+    };
+    xhr.onabort = () => {
+      cleanup();
+      reject(new DOMException('Upload cancelled', 'AbortError'));
+    };
+
+    xhr.send(form);
+  });
+}
+
 export const api = {
   // Auth
   signup: (body) => request('/auth/signup', { method: 'POST', body, auth: false }),
@@ -157,4 +228,32 @@ export const api = {
         razorpay_signature: r.razorpay_signature,
       },
     }),
+
+  // Admin (server har route par role dobara check karta hai)
+  admin: {
+    products: (query, opts) => request('/admin/products', { ...opts, query }),
+    product: (id, opts) => request(`/admin/products/${enc(id)}`, opts),
+    createProduct: (body) => request('/products', { method: 'POST', body }),
+    updateProduct: (id, body) => request(`/products/${enc(id)}`, { method: 'PUT', body }),
+    deleteProduct: (id) => request(`/products/${enc(id)}`, { method: 'DELETE' }), // soft delete = hide
+    uploadImages: (id, files, opts) => uploadProductImages(id, files, opts),
+    deleteImage: (id, imageId) =>
+      request(`/products/${enc(id)}/images/${enc(imageId)}`, { method: 'DELETE' }),
+
+    createCategory: (body) => request('/categories', { method: 'POST', body }),
+    updateCategory: (id, body) => request(`/categories/${enc(id)}`, { method: 'PUT', body }),
+    deleteCategory: (id) => request(`/categories/${enc(id)}`, { method: 'DELETE' }),
+
+    orders: (query, opts) => request('/admin/orders', { ...opts, query }),
+    order: (id, opts) => request(`/admin/orders/${enc(id)}`, opts),
+    setOrderStatus: (id, status) =>
+      request(`/admin/orders/${enc(id)}/status`, { method: 'PATCH', body: { status } }),
+    retryRefund: (id) => request(`/admin/orders/${enc(id)}/refund/retry`, { method: 'POST' }),
+
+    overview: (query, opts) => request('/admin/stats/overview', { ...opts, query }),
+    sales: (query, opts) => request('/admin/stats/sales', { ...opts, query }),
+    topProducts: (query, opts) => request('/admin/stats/top-products', { ...opts, query }),
+    lowStock: (query, opts) => request('/admin/stats/low-stock', { ...opts, query }),
+  },
 };
+
