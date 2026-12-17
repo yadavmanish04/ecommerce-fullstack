@@ -1,5 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { screen, waitFor, within } from '@testing-library/react';import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import RequireAuth from '../components/RequireAuth';
@@ -45,10 +44,12 @@ describe('OrdersPage', () => {
 
     const link = await screen.findByRole('link', { name: 'Order #A8B9C0D1' });
     expect(link).toHaveAttribute('href', '/orders/65f1a2b3c4d5e6f7a8b9c0d1');
-    expect(screen.getByText('Awaiting payment')).toBeInTheDocument();
-    expect(screen.getByText('Delivered')).toBeInTheDocument();
-    expect(screen.getByText('Keyboard + 1 more')).toBeInTheDocument();
-    expect(screen.getByText('₹1,299.50')).toBeInTheDocument();
+        // Sirf orders ki list ke andar: dropdown ke options alag cheez hain
+    const list = within(screen.getByRole('list'));
+    expect(list.getByText('Awaiting payment')).toBeInTheDocument();
+    expect(list.getByText('Delivered')).toBeInTheDocument();
+    expect(list.getByText('Keyboard + 1 more')).toBeInTheDocument();
+    expect(list.getByText('₹1,299.50')).toBeInTheDocument();
   });
 
   it('the status filter goes to the API and back to page 1', async () => {

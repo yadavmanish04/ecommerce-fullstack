@@ -57,7 +57,8 @@ export class FakeXHR {
     this.onerror?.();
   }
 
-  timeout() {
+  // "timeout" naam nahi: asli XHR mein wo ek property hai jise api.js set karta hai
+  fireTimeout() {
     this.ontimeout?.();
   }
 }

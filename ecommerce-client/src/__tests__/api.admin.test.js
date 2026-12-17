@@ -85,9 +85,9 @@ describe('admin API calls', () => {
 });
 
 describe('image upload (XMLHttpRequest)', () => {
-  const start = (files = [png()], opts = {}) => {
+    const start = (files = [png()], opts = {}) => {
     const promise = api.admin.uploadImages('p1', files, opts);
-    return { promise, xhr: FakeXHR.instances[0] }; // XHR promise ke andar turant ban jata hai
+    return { promise, xhr: FakeXHR.instances.at(-1) }; // sabse nayi XHR
   };
 
   it('sends multipart under the "images" field, with the token but WITHOUT a Content-Type header', async () => {

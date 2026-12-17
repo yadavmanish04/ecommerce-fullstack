@@ -1,5 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { act, screen, waitFor, within } from '@testing-library/react';import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import RequireAuth from '../components/RequireAuth';
@@ -81,7 +80,9 @@ describe('OrderPage: viewing', () => {
     mountOrder();
 
     expect(await screen.findByRole('heading', { name: 'Order #A8B9C0D1' })).toBeInTheDocument();
-    expect(screen.getByText('Awaiting payment')).toBeInTheDocument();
+        // Badge heading ke saath wale div mein hai (history ki entry alag jagah hai)
+    const head = screen.getByRole('heading', { name: 'Order #A8B9C0D1' }).parentElement;
+    expect(within(head).getByText('Awaiting payment')).toBeInTheDocument();
     expect(screen.getByText(/Complete your payment within/)).toBeInTheDocument();
     expect(screen.getByText('Wireless Mouse')).toBeInTheDocument();
     expect(screen.getByText('12 MG Road', { exact: false })).toBeInTheDocument();

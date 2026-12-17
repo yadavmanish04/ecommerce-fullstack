@@ -9,8 +9,7 @@ import { useCategories } from '../../hooks/queries';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import NotFoundPage from '../NotFoundPage';
 
-export default function AdminProductFormPage() {
-  const { id } = useParams();
+function ProductScreen({ id }) {
   const isNew = !id;
   const navigate = useNavigate();
   const location = useLocation();
@@ -20,6 +19,7 @@ export default function AdminProductFormPage() {
   const create = useCreateProduct();
   const update = useUpdateProduct(id);
 
+  // Component har id par naya banta hai (neeche wrapper dekho), isliye ye sirf ek baar padhna sahi hai
   const [justCreated] = useState(() => Boolean(location.state?.created));
   const [baseline, setBaseline] = useState(null); // save ke baad: { product, n }
   const [dirty, setDirty] = useState(false);
@@ -165,4 +165,11 @@ export default function AdminProductFormPage() {
       </div>
     </>
   );
+}
+
+// key = id: /new, /p1, /p2 har ek ka alag, naya component.
+// Isse purana state (banner, baseline, unsaved flag) ek page se doosre par kabhi nahi chipakta
+export default function AdminProductFormPage() {
+  const { id } = useParams();
+  return <ProductScreen key={id ?? 'new'} id={id} />;
 }
