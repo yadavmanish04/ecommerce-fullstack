@@ -142,7 +142,7 @@ describe('image upload (XMLHttpRequest)', () => {
     expect(err.isNetwork).toBe(true);
 
     ({ promise, xhr } = start());
-    xhr.timeout();
+        xhr.fireTimeout();
     await expect(promise).rejects.toMatchObject({ status: 0, message: expect.stringMatching(/too long/) });
   });
 

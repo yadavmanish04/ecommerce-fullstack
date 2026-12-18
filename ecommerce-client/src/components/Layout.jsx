@@ -23,6 +23,7 @@ function CartLink() {
   );
 }
 
+const YEAR = new Date().getFullYear(); // page load par ek baar, render mein nahi
 export default function Layout() {
   const { user, status, logout } = useAuth();
   const navigate = useNavigate();
@@ -79,7 +80,7 @@ export default function Layout() {
       </main>
 
       <footer className="site-footer">
-        <div className="container">© {new Date().getFullYear()} Shop. A learning project.</div>
+        <div className="container">© {YEAR} Shop. A learning project.</div>
       </footer>
     </>
   );
