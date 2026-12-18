@@ -172,7 +172,8 @@ describe('webhook (Razorpay seedha server ko)', () => {
     expect(saved.statusHistory.filter((s) => s.status === 'paid')).toHaveLength(1);
   });
 
-  test('wrong amount, unknown order and other event types are acknowledged but change nothing', async () => {
+    test('wrong amount, unknown order and other event types are acknowledged but change nothing', async () => {
+    const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {}); // test jaan-boojh ke error paida karta hai
     const user = await h.directUser();
     const order = await h.orderFor(user, await product());
     const rz = (await startPayment(user, order)).body.razorpayOrderId;
@@ -183,6 +184,8 @@ describe('webhook (Razorpay seedha server ko)', () => {
     expect((await webhook({ event: 'something.else', payload: {} })).status).toBe(200);
 
     expect((await getOrder(order)).status).toBe('pending_payment');
+    // Galat amount par server ne log zaroor likha (aise hi koi nakli payment pakda jata hai)
+    expect(errorLog).toHaveBeenCalledWith(expect.stringMatching(/Amount mismatch on order/));
   });
 
   test('verify and webhook arriving together: paid once, with one history entry', async () => {
@@ -261,6 +264,7 @@ describe('cancel, late payment and refunds', () => {
   });
 
   test('if the gateway refund fails the cancel still succeeds, and an admin can retry', async () => {
+    const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {}); // refund jaan-boojh ke fail hota hai
     const user = await h.directUser();
     const p = await product({ stock: 10 });
     const { order } = await paidOrder(user, p, payId('refundfail_')); // mock: is id par refund fail
@@ -280,6 +284,10 @@ describe('cancel, late payment and refunds', () => {
 
     expect((await api().post(retryUrl).set(admin.auth)).status).toBe(409);
     expect((await api().post(`/api/v1/admin/orders/${h.ZERO_ID}/refund/retry`).set(admin.auth)).status).toBe(404);
+
+    // Dono failed koshishon (cancel par aur pehli retry par) ka log likha gaya
+    expect(errorLog).toHaveBeenCalledTimes(2);
+    expect(errorLog).toHaveBeenCalledWith(expect.stringMatching(/Refund failed for order/), 'Mock refund failure');
   });
 
   test('refund webhooks update the payment status', async () => {

@@ -134,7 +134,7 @@ async function cancelWhere(filter, actor) {
         $set: { status: 'cancelled' },
         $push: { statusHistory: { status: 'cancelled', at: new Date(), by: actor } },
       },
-      { new: true, session }
+      { returnDocument: 'after', session }
     );
     if (!updated) return null;
 
@@ -186,7 +186,7 @@ async function changeStatus({ orderId, userId = null, to, actor, only = null }) 
         $set: { status: to },
         $push: { statusHistory: { status: to, at: new Date(), by: actor } },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
   }
 

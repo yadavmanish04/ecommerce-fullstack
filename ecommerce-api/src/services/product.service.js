@@ -115,7 +115,7 @@ exports.addImages = async (id, files) => {
   const updated = await Product.findOneAndUpdate(
     { _id: id, [`images.${MAX_IMAGES - files.length}`]: { $exists: false } },
     { $push: { images: { $each: uploaded } } },
-    { new: true }
+    { returnDocument: 'after' }
   ).populate('category', 'name slug');
 
   if (!updated) {
@@ -127,11 +127,11 @@ exports.addImages = async (id, files) => {
 };
 
 exports.removeImage = async (id, imageId) => {
-  // new: false = purana document wapas aata hai, jisme publicId milti hai
+  // returnDocument: 'before' = purana document wapas aata hai, jisme publicId milti hai
   const before = await Product.findOneAndUpdate(
     { _id: id, 'images._id': imageId },
     { $pull: { images: { _id: imageId } } },
-    { new: false }
+    { returnDocument: 'before' }
   );
   if (!before) throw new AppError('Image not found', 404);
 

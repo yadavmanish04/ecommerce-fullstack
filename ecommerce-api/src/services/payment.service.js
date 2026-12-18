@@ -50,7 +50,7 @@ async function retryRefund(orderId) {
   const claimed = await Order.findOneAndUpdate(
     { _id: orderId, 'payment.status': 'refund_failed' },
     { $set: { 'payment.status': 'refund_pending' } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!claimed) {
@@ -82,7 +82,7 @@ async function markOrderPaid({ razorpayOrderId, razorpayPaymentId, amount }) {
       },
       $push: { statusHistory: { status: 'paid', at: now, by: null } },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (paid) return { order: paid, outcome: 'paid' };
 
@@ -111,7 +111,7 @@ async function markOrderPaid({ razorpayOrderId, razorpayPaymentId, amount }) {
           'payment.paidAt': now,
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!claimed) return { order: await Order.findById(order._id), outcome: 'already_processed' };
 

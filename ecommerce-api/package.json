@@ -23,7 +23,8 @@
     "explain:stats": "node scripts/explain-stats.js",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "security:check": "node scripts/security-check.js"
+    "security:check": "node scripts/security-check.js",
+    "predeploy": "npm test && npm run security:check"
   },
   "keywords": [],
   "author": "",
