@@ -171,6 +171,7 @@ describe('every protected route is really protected', () => {
     ['get', '/api/v1/admin/stats/low-stock'],
     ['get', '/api/v1/admin/products'],
     ['get', `/api/v1/admin/products/${ID}`],
+    ['get', '/api/v1/admin/debug/ip'],
   ];
 
   test.each(PROTECTED)('%s %s needs a login (401)', async (method, url) => {

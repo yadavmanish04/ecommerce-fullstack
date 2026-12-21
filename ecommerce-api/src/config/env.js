@@ -23,6 +23,7 @@ const schema = z
     RAZORPAY_KEY_SECRET: optionalText,
     RAZORPAY_WEBHOOK_SECRET: optionalText,
     ORDER_EXPIRY_MINUTES: z.coerce.number().int().min(1).max(1440).default(30),
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
     STATS_CACHE_TTL_SECONDS: z.coerce.number().int().min(0).max(3600).optional(),
 
     LOG_LEVEL: z.preprocess(

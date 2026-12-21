@@ -28,6 +28,11 @@ router.get('/ping', (req, res) => {
   res.json({ message: `Hello admin ${req.user.name}` });
 });
 
+
+router.get('/debug/ip', (req, res) => {
+  res.json({ ip: req.ip, ips: req.ips, forwardedFor: req.headers['x-forwarded-for'] ?? null });
+});
+
 // Products (hidden bhi)
 router.get('/products', validate(adminListProductsQuery, 'query'), productController.adminList);
 router.get('/products/:id', validateId(), productController.adminGetOne);

@@ -17,8 +17,8 @@ const app = express();
 
 app.disable('x-powered-by');
 app.set('query parser', 'simple'); // Express 5 ka default, yahan jaan-boojh ke likha: ?a[$ne]=1 nested object nahi banega
-if (env.NODE_ENV === 'production') {
-  app.set('trust proxy', 1);
+if (env.NODE_ENV === 'production' && env.TRUST_PROXY_HOPS > 0) {
+  app.set('trust proxy', env.TRUST_PROXY_HOPS);
 }
 
 // ---------- Logging + request id ----------
