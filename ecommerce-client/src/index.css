@@ -299,4 +299,34 @@ textarea { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #cfd4e0; bord
   .admin-layout, .admin-two-col, .admin-two-col.wide-left { grid-template-columns: 1fr; }
   .admin-nav { position: static; }
   .status-list li { grid-template-columns: 110px minmax(0, 1fr) 30px; }
-}
+}/* ---------- UI refresh: global, minimal ---------- */
+:root { --bg: #fff; --text: #111; --muted: #6b7280; --border: #e5e7eb; --primary: #111; --primary-dark: #333; --radius: 8px; --shadow: none; }
+body { -webkit-font-smoothing: antialiased; font-size: 0.95rem; }
+.container { width: min(1200px, calc(100% - 2rem)); }
+.main { padding-top: 2rem; }
+h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
+.btn { border-radius: 6px; font-weight: 500; }
+input, select, textarea { border-color: var(--border); border-radius: 6px; }
+:focus-visible { outline-color: #111; }
+.brand { letter-spacing: -0.03em; }
+
+.filters { background: none; padding: 0 1.25rem 0 0; border-right: 1px solid var(--border); border-radius: 0; }
+.filters h2, .filters h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.filter-list a[aria-current='true'], .admin-nav a.active { background: #f3f4f6; }
+
+.grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2rem 1.25rem; }
+.product-card { background: none; border-radius: 0; box-shadow: none; }
+.product-card .product-img, .product-card .img-placeholder { border-radius: var(--radius); }
+.img-placeholder { background: #f3f4f6; color: #c4c8cf; font-weight: 500; font-size: 2.5rem; }
+.product-body { padding: 0.75rem 0 0; }
+.product-body h3 { font-weight: 500; font-size: 0.95rem; }
+.product-body .muted { font-size: 0.8rem; margin-bottom: 0.15rem; }
+.product-link:hover h3 { text-decoration: underline; }
+.price { font-weight: 600; }
+.product-card .badge.ok { display: none; }
+
+.card, .cart-lines, .table-wrap, .stat, .admin-nav, .gallery-main { border: 1px solid var(--border); }
+.hero { background: #f5f5f4; }
+
+@media (max-width: 800px) { .filters { border-right: none; padding: 0; } }
+@media (max-width: 600px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 0.75rem; } }
