@@ -3,6 +3,8 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const User = require('../models/User');
 const AppError = require('../utils/AppError');
+const { OAuth2Client } = require('google-auth-library');
+const googleClient = new OAuth2Client();
 
 // Email na milne par bhi compare chalane ke liye (timing attack se bachav)
 const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 10);
@@ -23,12 +25,42 @@ async function signup({ name, email, password }) {
 
 async function login({ email, password }) {
   const user = await User.findOne({ email }).select('+password');
-  const ok = await bcrypt.compare(password, user ? user.password : DUMMY_HASH);
+  const ok = await bcrypt.compare(password, user?.password || DUMMY_HASH);
 
-  if (!user || !ok) {
+  if (!user?.password || !ok) {
     throw new AppError('Invalid email or password', 401);
   }
   return { token: signToken(user), user };
 }
 
-module.exports = { signup, login };
+async function googleLogin({ credential }) {
+  if (!env.GOOGLE_CLIENT_ID) throw new AppError('Google sign-in is not configured', 503);
+
+  let p;
+  try {
+    const ticket = await googleClient.verifyIdToken({ idToken: credential, audience: env.GOOGLE_CLIENT_ID });
+    p = ticket.getPayload();
+  } catch {
+    throw new AppError('Google sign-in failed', 401);
+  }
+  if (!p.email || !p.email_verified) throw new AppError('Google email is not verified', 401);
+
+  const email = p.email.toLowerCase();
+  let user = await User.findOne({ googleId: p.sub });
+  if (!user) {
+    user = await User.findOne({ email });
+    if (user) {
+      // Link tabhi karo jab Google is email ka asli malik ho
+      const trusted = email.endsWith('@gmail.com') || Boolean(p.hd);
+      if (!trusted || user.googleId) throw new AppError('Please log in with your password', 409);
+      user.googleId = p.sub;
+      user.password = undefined;
+      await user.save();
+    } else {
+      user = await User.create({ name: (p.name || email.split('@')[0]).slice(0, 50), email, googleId: p.sub });
+    }
+  }
+  return { token: signToken(user), user };
+}
+
+module.exports = { signup, login, googleLogin };

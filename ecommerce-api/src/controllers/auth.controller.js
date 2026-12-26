@@ -12,3 +12,7 @@ exports.login = async (req, res) => {
 exports.me = (req, res) => {
   res.json({ user: req.user });
 };
+
+exports.google = async (req, res) => {
+  res.json(await authService.googleLogin(req.body));
+};

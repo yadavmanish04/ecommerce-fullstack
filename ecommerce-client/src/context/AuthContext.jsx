@@ -53,11 +53,12 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => establish(await api.login(credentials)), [establish]);
   const signup = useCallback(async (details) => establish(await api.signup(details)), [establish]);
+  const googleLogin = useCallback(async (body) => establish(await api.googleLogin(body)), [establish]);
 
   const value = useMemo(
-    () => ({ user, status, login, signup, logout }),
-    [user, status, login, signup, logout]
-  );
+  () => ({ user, status, login, signup, googleLogin, logout }),
+  [user, status, login, signup, googleLogin, logout]
+);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

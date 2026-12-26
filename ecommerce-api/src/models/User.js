@@ -12,7 +12,9 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-    password: { type: String, required: true, select: false },
+    // password: { type: String, required: true, select: false },
+    password: { type: String, select: false },
+    googleId: { type: String, unique: true, sparse: true },
     role: { type: String, enum: ROLES, default: 'user' },
   },
   {
@@ -23,6 +25,7 @@ const userSchema = new mongoose.Schema(
       transform: (doc, ret) => {
         delete ret._id;
         delete ret.password;
+        delete ret.googleId;
         return ret;
       },
     },

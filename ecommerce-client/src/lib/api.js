@@ -188,6 +188,7 @@ export const api = {
   // Auth
   signup: (body) => request('/auth/signup', { method: 'POST', body, auth: false }),
   login: (body) => request('/auth/login', { method: 'POST', body, auth: false }),
+  googleLogin: (body) => request('/auth/google', { method: 'POST', body, auth: false }),
   me: (opts) => request('/auth/me', opts),
 
   // Catalogue (public: token nahi bhejte, CORS preflight bhi nahi lagta)

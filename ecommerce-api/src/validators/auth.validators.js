@@ -1,6 +1,7 @@
 const { z } = require('zod');
 
 const email = z.string().trim().toLowerCase().email('Invalid email address');
+const googleSchema = z.object({ credential: z.string().min(1).max(4096) });
 
 const signupSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(50, 'Name is too long'),
@@ -17,4 +18,4 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required').max(200),
 });
 
-module.exports = { signupSchema, loginSchema };
+module.exports = { signupSchema, loginSchema, googleSchema };

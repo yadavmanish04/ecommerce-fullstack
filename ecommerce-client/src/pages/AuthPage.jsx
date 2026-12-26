@@ -5,6 +5,7 @@ import Field from '../components/Field';
 import { useAuth } from '../context/AuthContext';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { fieldErrorsFrom, validateAuth } from '../lib/validation';
+import GoogleButton from '../components/GoogleButton';
 
 const COPY = {
   login: {
@@ -28,15 +29,17 @@ export default function AuthPage({ mode }) {
   const copy = COPY[mode];
   usePageTitle(copy.title);
 
-  const { user, login, signup } = useAuth();
+const { user, login, signup, googleLogin } = useAuth();
   const location = useLocation();
   const [values, setValues] = useState({ name: '', email: '', password: '' });
   const [clientErrors, setClientErrors] = useState({});
 
-  const mutation = useMutation({
-    mutationFn: (v) =>
-      isLogin ? login({ email: v.email, password: v.password }) : signup(v),
-  });
+ const mutation = useMutation({
+  mutationFn: (v) => {
+    if (v.credential) return googleLogin({ credential: v.credential });
+    return isLogin ? login({ email: v.email, password: v.password }) : signup(v);
+  },
+});
 
   // Login ho chuka hai (ya abhi hua): jahan se aaye the wahan wapas
   if (user) {
@@ -124,6 +127,8 @@ export default function AuthPage({ mode }) {
           {mutation.isPending ? 'Please wait…' : copy.submit}
         </button>
       </form>
+
+      <GoogleButton onCredential={(credential) => mutation.mutate({ credential })} />
 
       <p className="switch">
         {copy.switchText}{' '}
