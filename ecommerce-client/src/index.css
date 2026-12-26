@@ -291,7 +291,7 @@ textarea { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid #cfd4e0; bord
 .plain-list { list-style: none; margin: 0; padding: 0; }
 .cat-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
 .cat-row:last-child { border-bottom: none; }
-.cat-row p { margin: 0; }
+.cat-row p { margin: 0; } 
 .cat-row .inline-form { flex: 1; }
 .inline-form .actions { display: flex; gap: 0.5rem; }
 
@@ -330,3 +330,6 @@ input, select, textarea { border-color: var(--border); border-radius: 6px; }
 
 @media (max-width: 800px) { .filters { border-right: none; padding: 0; } }
 @media (max-width: 600px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 0.75rem; } }
+/* Wider layout */
+.container { width: min(1600px, calc(100% - 4rem)); }
+@media (max-width: 600px) { .container { width: calc(100% - 2rem); } }
