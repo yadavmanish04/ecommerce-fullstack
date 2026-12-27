@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../hooks/queries';
 import ScrollToTop from './ScrollToTop';
+import ThemeToggle from './ThemeToggle';
 
 function CartLink() {
   const cart = useCart(); // login na ho to ye query chalti hi nahi
@@ -53,6 +54,7 @@ export default function Layout() {
           </nav>
 
           <div className="header-auth">
+            <ThemeToggle /> 
             <CartLink />
             {status === 'loading' ? null : user ? (
               <>

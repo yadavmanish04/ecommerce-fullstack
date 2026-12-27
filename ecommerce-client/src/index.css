@@ -400,3 +400,12 @@ input, select, textarea { border-color: var(--border); border-radius: 6px; }
 .profile dd { font-weight: 600; }
 .profile dt:nth-of-type(3), .profile dd:nth-of-type(3) { display: none; }
 .auth-card:has(.profile) .btn { display: block; background: #111; color: #fff; }
+
+/* Dark theme */
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0e0f13; --surface: #17181d; --text: #ececf1; --muted: #9ca3af; --border: #2a2c34; --primary: #ececf1; --primary-dark: #d4d4dc; }
+:root[data-theme="dark"] .site-header { background: rgba(23,24,29,.9); }
+:root[data-theme="dark"] :is(.product-card, .chip, input, select, textarea, .gallery-main, .cart-lines, .card) { background-color: var(--surface); color: var(--text); border-color: var(--border); }
+:root[data-theme="dark"] :is(.btn-primary, .pagination a.active, .seg-btn.active, .chip:hover, .auth-card .btn:not(.btn-secondary)) { background: #ececf1; color: #111; }
+:root[data-theme="dark"] :is(.filter-list a[aria-current='true'], .admin-nav a.active, .admin-nav a:hover, .btn-secondary:hover, .table th, .stepper button, .skeleton, .img-placeholder) { background: #23252c; color: var(--text); }
+:root[data-theme="dark"] .description { color: var(--muted); }
+:root[data-theme="dark"] .cart-line.has-issue { background: #2b2410; }
