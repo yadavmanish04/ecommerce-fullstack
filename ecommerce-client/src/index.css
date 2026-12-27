@@ -376,3 +376,8 @@ input, select, textarea { border-color: var(--border); border-radius: 6px; }
 
 @media (max-width: 600px) { .product-card { padding: .4rem; } }
 @media (prefers-reduced-motion: reduce) { .product-card, .product-card:hover { transition: none; transform: none; } }
+
+/* Footer stays at the bottom */
+:has(> .site-footer) { min-height: 100vh; display: flex; flex-direction: column; }
+.main { flex: 1; min-height: 0; }
+.site-footer { margin-top: auto; }
