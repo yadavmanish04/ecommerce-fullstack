@@ -343,3 +343,36 @@ input, select, textarea { border-color: var(--border); border-radius: 6px; }
 .auth-card form + div { flex-wrap: wrap; }
 .auth-card form + div::before { content: "or"; flex-basis: 100%; text-align: center; color: var(--muted); font-size: 0.85rem; margin-bottom: 0.75rem; }
 .auth-card .switch { font-size: 0.9rem; margin-top: 0.75rem; }
+
+/* ---------- Storefront polish ---------- */
+:root { --accent: #4f46e5; --bg: #fafafa; --radius: 14px; }
+.site-header { background: rgba(255,255,255,.9); backdrop-filter: blur(12px); }
+.cart-badge { background: var(--accent); }
+
+.hero { background: radial-gradient(circle at 85% 20%, #4f46e5 0, transparent 45%), #0f1020; color: #fff; padding: clamp(3rem, 8vw, 6rem) clamp(1.5rem, 6vw, 4rem); }
+.hero h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1.1; max-width: 16ch; }
+.hero p { color: #c7c9e0; font-size: 1.1rem; }
+.hero a:not(.btn) { color: #fff; }
+.hero .btn { background: #fff; color: #111; border-color: #fff; }
+
+.chips { gap: .75rem; }
+.chip { background: #fff; padding: .6rem 1.25rem; transition: .2s; }
+.chip:hover { background: #111; color: #fff; border-color: #111; }
+
+.product-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: .6rem; transition: transform .2s, box-shadow .2s; }
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(17,24,39,.1); }
+.product-card .product-img, .product-card .img-placeholder { border-radius: 10px; }
+.product-body { padding: .75rem .35rem .25rem; }
+.price { font-size: 1.1rem; }
+
+.img-placeholder { background: linear-gradient(135deg, #eef2ff, #e0e7ff); color: #818cf8; }
+.grid > :nth-child(3n+2) .img-placeholder { background: linear-gradient(135deg, #fff1f2, #ffe4e6); color: #fb7185; }
+.grid > :nth-child(3n) .img-placeholder { background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #34d399; }
+
+.gallery-main, .cart-lines, .card, .filters + * .search-form input { background-color: #fff; }
+.add-to-cart .btn-primary { min-width: 240px; padding: .85rem 1.5rem; }
+
+.site-footer { background: #0f1020; color: #a5a8c0; border: none; padding: 2.5rem 0; }
+
+@media (max-width: 600px) { .product-card { padding: .4rem; } }
+@media (prefers-reduced-motion: reduce) { .product-card, .product-card:hover { transition: none; transform: none; } }
