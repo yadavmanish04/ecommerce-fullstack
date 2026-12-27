@@ -390,3 +390,13 @@ input, select, textarea { border-color: var(--border); border-radius: 6px; }
 .chip { text-align: center; padding: 1.25rem; border-radius: var(--radius); font-weight: 600; }
 .main:has(.hero) .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 800px) { .main:has(.hero) .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Account page */
+.auth-card:has(.profile) { max-width: 560px; overflow: hidden; }
+.auth-card:has(.profile)::before { content: ""; display: block; height: 96px; margin: -2rem -2rem 1.5rem; background: radial-gradient(circle at 80% 0, #4f46e5, transparent 60%), #0f1020; }
+.card dl.profile { grid-template-columns: max-content 1fr; gap: 0; margin: 1.5rem 0; }
+.profile dt, .profile dd { padding: 0.9rem 0; border-bottom: 1px solid var(--border); }
+.profile dt { padding-right: 2rem; }
+.profile dd { font-weight: 600; }
+.profile dt:nth-of-type(3), .profile dd:nth-of-type(3) { display: none; }
+.auth-card:has(.profile) .btn { display: block; background: #111; color: #fff; }
