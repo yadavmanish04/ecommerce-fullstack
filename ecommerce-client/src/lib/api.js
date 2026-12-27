@@ -188,6 +188,8 @@ export const api = {
   // Auth
   signup: (body) => request('/auth/signup', { method: 'POST', body, auth: false }),
   login: (body) => request('/auth/login', { method: 'POST', body, auth: false }),
+  forgotPassword: (body) => request('/auth/forgot-password', { method: 'POST', body, auth: false }),
+resetPassword: (body) => request('/auth/reset-password', { method: 'POST', body, auth: false }),
   googleLogin: (body) => request('/auth/google', { method: 'POST', body, auth: false }),
   me: (opts) => request('/auth/me', opts),
 

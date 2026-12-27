@@ -16,3 +16,13 @@ exports.me = (req, res) => {
 exports.google = async (req, res) => {
   res.json(await authService.googleLogin(req.body));
 };
+
+exports.forgotPassword = async (req, res) => {
+  await authService.forgotPassword(req.body);
+  res.json({ message: 'If that account exists, a reset link has been sent.' });
+};
+
+exports.resetPassword = async (req, res) => {
+  await authService.resetPassword(req.body);
+  res.json({ message: 'Password updated. Please log in.' });
+};

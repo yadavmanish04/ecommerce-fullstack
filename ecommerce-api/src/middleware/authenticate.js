@@ -19,6 +19,9 @@ module.exports = async (req, res, next) => {
 
   const user = await User.findById(payload.sub);
   if (!user) throw new AppError('User no longer exists', 401);
+  if (user.passwordChangedAt && payload.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)) {
+  throw new AppError('Session expired, please log in again', 401);
+}
 
   req.user = user;
   next();

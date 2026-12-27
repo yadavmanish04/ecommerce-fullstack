@@ -129,6 +129,7 @@ const { user, login, signup, googleLogin } = useAuth();
       </form>
 
       <GoogleButton onCredential={(credential) => mutation.mutate({ credential })} />
+        {isLogin && <p className="switch"><Link to="/forgot-password">Forgot password?</Link></p>}
 
       <p className="switch">
         {copy.switchText}{' '}

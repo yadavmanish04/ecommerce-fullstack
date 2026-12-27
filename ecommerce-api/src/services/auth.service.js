@@ -6,6 +6,10 @@ const AppError = require('../utils/AppError');
 const { OAuth2Client } = require('google-auth-library');
 const googleClient = new OAuth2Client();
 
+const crypto = require('crypto');
+const sendEmail = require('../utils/sendEmail');
+const sha256 = (v) => crypto.createHash('sha256').update(v).digest('hex');
+
 // Email na milne par bhi compare chalane ke liye (timing attack se bachav)
 const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 10);
 
@@ -55,6 +59,7 @@ async function googleLogin({ credential }) {
       if (!trusted || user.googleId) throw new AppError('Please log in with your password', 409);
       user.googleId = p.sub;
       user.password = undefined;
+      user.passwordChangedAt = new Date();
       await user.save();
     } else {
       user = await User.create({ name: (p.name || email.split('@')[0]).slice(0, 50), email, googleId: p.sub });
@@ -63,4 +68,29 @@ async function googleLogin({ credential }) {
   return { token: signToken(user), user };
 }
 
-module.exports = { signup, login, googleLogin };
+async function forgotPassword({ email }) {
+  const user = await User.findOne({ email });
+  if (!user) return;
+  const token = crypto.randomBytes(32).toString('hex');
+  await User.updateOne(
+    { _id: user._id },
+    { resetTokenHash: sha256(token), resetTokenExpires: Date.now() + 15 * 60 * 1000 }
+  );
+  // not awaited, so response time doesn't reveal whether the account exists
+  sendEmail({
+    to: email,
+    subject: 'Reset your password',
+    text: `Reset your password (valid for 15 minutes):\n${env.CLIENT_URL}/reset-password?token=${token}`,
+  }).catch((err) => console.error(err.message));
+}
+
+async function resetPassword({ token, password }) {
+  const user = await User.findOneAndUpdate(
+    { resetTokenHash: sha256(token), resetTokenExpires: { $gt: new Date() } },
+    { password: await bcrypt.hash(password, 10),passwordChangedAt: new Date(),  $unset: { resetTokenHash: 1, resetTokenExpires: 1 } }
+    
+  );
+  if (!user) throw new AppError('Reset link is invalid or expired', 400);
+}
+
+module.exports = { signup, login, googleLogin, forgotPassword, resetPassword };

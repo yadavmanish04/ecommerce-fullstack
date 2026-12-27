@@ -18,6 +18,7 @@ import OrderPage from './pages/OrderPage';
 import OrdersPage from './pages/OrdersPage';
 import ProductPage from './pages/ProductPage';
 import ProductsPage from './pages/ProductsPage';
+import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordPages';
 
 export default function App() {
   return (
@@ -29,6 +30,8 @@ export default function App() {
 
         <Route path="login" element={<AuthPage key="login" mode="login" />} />
         <Route path="signup" element={<AuthPage key="signup" mode="signup" />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+<Route path="reset-password" element={<ResetPasswordPage />} />
 
         <Route element={<RequireAuth />}>
           <Route path="cart" element={<CartPage />} />

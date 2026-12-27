@@ -16,6 +16,9 @@ const userSchema = new mongoose.Schema(
     password: { type: String, select: false },
     googleId: { type: String, unique: true, sparse: true },
     role: { type: String, enum: ROLES, default: 'user' },
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpires: { type: Date, select: false },
+    passwordChangedAt: Date,
   },
   {
     timestamps: true,
@@ -26,6 +29,7 @@ const userSchema = new mongoose.Schema(
         delete ret._id;
         delete ret.password;
         delete ret.googleId;
+        delete ret.passwordChangedAt;
         return ret;
       },
     },
