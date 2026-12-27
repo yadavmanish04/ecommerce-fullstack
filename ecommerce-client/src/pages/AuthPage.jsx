@@ -79,6 +79,7 @@ const { user, login, signup, googleLogin } = useAuth();
   return (
     <div className="card auth-card">
       <h1>{copy.title}</h1>
+      <p className="muted">{isLogin ? 'Welcome back. Log in to continue.' : 'It takes less than a minute.'}</p>
 
       <form onSubmit={handleSubmit} noValidate>
         {!isLogin && (

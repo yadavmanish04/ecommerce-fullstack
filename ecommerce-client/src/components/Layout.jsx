@@ -80,7 +80,7 @@ export default function Layout() {
       </main>
 
       <footer className="site-footer">
-        <div className="container">© {YEAR} Shop. A learning project.</div>
+        <div className="container">© {YEAR} Shop.</div>
       </footer>
     </>
   );

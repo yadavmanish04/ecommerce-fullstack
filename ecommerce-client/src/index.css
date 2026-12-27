@@ -333,3 +333,13 @@ input, select, textarea { border-color: var(--border); border-radius: 6px; }
 /* Wider layout */
 .container { width: min(1600px, calc(100% - 4rem)); }
 @media (max-width: 600px) { .container { width: calc(100% - 2rem); } }
+
+/* Auth pages */
+.auth-card { max-width: 366px; margin: 3rem auto; padding: 2rem; }
+.auth-card h1 { text-align: center; margin-bottom: 0.25rem; }
+.auth-card h1 + p { text-align: center; margin-bottom: 1.5rem; }
+.auth-card input { height: 2.75rem; }
+.auth-card .btn-block { height: 2.75rem; }
+.auth-card form + div { flex-wrap: wrap; }
+.auth-card form + div::before { content: "or"; flex-basis: 100%; text-align: center; color: var(--muted); font-size: 0.85rem; margin-bottom: 0.75rem; }
+.auth-card .switch { font-size: 0.9rem; margin-top: 0.75rem; }

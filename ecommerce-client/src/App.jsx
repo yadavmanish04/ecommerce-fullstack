@@ -1,24 +1,24 @@
-import { Route, Routes } from 'react-router-dom';
-import AdminLayout from './components/admin/AdminLayout';
-import Layout from './components/Layout';
-import RequireAuth from './components/RequireAuth';
-import AccountPage from './pages/AccountPage';
-import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminOrderPage from './pages/admin/AdminOrderPage';
-import AdminOrdersPage from './pages/admin/AdminOrdersPage';
-import AdminProductFormPage from './pages/admin/AdminProductFormPage';
-import AdminProductsPage from './pages/admin/AdminProductsPage';
-import AuthPage from './pages/AuthPage';
-import CartPage from './pages/CartPage';
-import CheckoutPage from './pages/CheckoutPage';
-import HomePage from './pages/HomePage';
-import NotFoundPage from './pages/NotFoundPage';
-import OrderPage from './pages/OrderPage';
-import OrdersPage from './pages/OrdersPage';
-import ProductPage from './pages/ProductPage';
-import ProductsPage from './pages/ProductsPage';
-import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordPages';
+import { Route, Routes } from "react-router-dom";
+import AdminLayout from "./components/admin/AdminLayout";
+import Layout from "./components/Layout";
+import RequireAuth from "./components/RequireAuth";
+import AccountPage from "./pages/AccountPage";
+import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import AdminOrderPage from "./pages/admin/AdminOrderPage";
+import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
+import AdminProductFormPage from "./pages/admin/AdminProductFormPage";
+import AdminProductsPage from "./pages/admin/AdminProductsPage";
+import AuthPage from "./pages/AuthPage";
+import CartPage from "./pages/CartPage";
+import CheckoutPage from "./pages/CheckoutPage";
+import HomePage from "./pages/HomePage";
+import NotFoundPage from "./pages/NotFoundPage";
+import OrderPage from "./pages/OrderPage";
+import OrdersPage from "./pages/OrdersPage";
+import ProductPage from "./pages/ProductPage";
+import ProductsPage from "./pages/ProductsPage";
+import { ForgotPasswordPage, ResetPasswordPage } from "./pages/PasswordPages";
 
 export default function App() {
   return (
@@ -29,9 +29,12 @@ export default function App() {
         <Route path="products/:slug" element={<ProductPage />} />
 
         <Route path="login" element={<AuthPage key="login" mode="login" />} />
-        <Route path="signup" element={<AuthPage key="signup" mode="signup" />} />
+        <Route
+          path="signup"
+          element={<AuthPage key="signup" mode="signup" />}
+        />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
-<Route path="reset-password" element={<ResetPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
 
         <Route element={<RequireAuth />}>
           <Route path="cart" element={<CartPage />} />
